@@ -34,3 +34,14 @@ test('will not send the key over plain http', () => {
   const env = { TIDES_API_KEY: 'k', TIDES_API_URL: 'http://tides.internal' };
   assert.throws(() => readConfig(env), /https/);
 });
+
+test('sends the key in the X-Api-Key header', async () => {
+  let sent;
+  const http = async (url, options) => {
+    sent = options.headers;
+    return reply(200, { predictions: [] });
+  };
+  await createClient({ apiKey: 'secret-key', baseUrl: 'https://tides.internal/v2', http }).predictions('x', 1);
+  assert.equal(sent['X-Api-Key'], 'secret-key');
+  assert.equal(sent['X-Api-Token'], undefined);
+});
